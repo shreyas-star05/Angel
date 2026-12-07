@@ -1,0 +1,4 @@
+12-07 20:24:55.234  3540  3540 D AngelWeb: LOG [angel] boot 1563 ms @https://appassets.androidplatform.net/js/main.js:283
+12-07 20:25:06.587  3540  3540 D AngelWeb: LOG [angel] sample data 4545 ms @https://appassets.androidplatform.net/js/main.js:158
+12-07 20:25:25.621  5650  5650 D AngelWeb: LOG [angel] boot 1253 ms @https://appassets.androidplatform.net/js/main.js:283
+12-07 20:26:26.508  5650  5650 I Angel   : alarm ringing: test
