@@ -216,8 +216,9 @@ async function seedDemo() {
     T({ title: 'Read 20 pages', priority: 'low', duration: 30, due: null, dueHasTime: false }),
     T({ title: 'Send birthday wishes to Riya', priority: 'med', duration: 5, due: at(-1, 21) }),
     T({ title: 'Morning walk', priority: 'med', duration: 30, due: at(0, 8), done: true, doneAt: Date.now() - 3600e3 }),
+    T({ title: 'Stretch break', priority: 'low', duration: 5, due: null, dueHasTime: false, alarm: { on: true, mode: 'custom', at: Date.now() + 4 * 60000 } }),
   ];
-  for (const t of tasks) { if (t.alarm) t.alarm.at = null; await putTask(t); }
+  for (const t of tasks) { if (t.alarm && t.alarm.mode !== 'custom') t.alarm.at = null; await putTask(t); }
   const text = 'Okay so today we had the project review with Riya and Aman. The client wants the dashboard ready by Friday 5 pm and they are worried about the data refresh. Aman said the refresh takes almost two hours every night, so we need to move it to an earlier slot. I need to send the updated deck to Riya tomorrow morning. Also remember to book the meeting room for Thursday at 3. The budget looks fine but we should check the vendor invoice before the 15th. Riya will handle the testing and I will call the vendor about the late delivery.';
   const n = { id: uid('n'), title: 'Project review with Riya and Aman', text, segments: [], createdAt: Date.now() - 2 * 3600e3, durationSec: 154, lang: 'en-IN', summary: summarize(text) };
   await putNote(n);

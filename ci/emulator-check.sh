@@ -33,7 +33,11 @@ adb shell cmd uimode night no; sleep 4
 
 # A real alarm, 20 seconds from now, with the app in the background and the screen off.
 go --ei test_alarm 20 --es screen tasks; sleep 3
-adb shell dumpsys alarm | grep -B2 -A8 "$PKG" | head -60 > "$OUT/alarm-scheduled.txt" || true
+adb shell dumpsys alarm | grep -B2 -A8 "$PKG" | head -80 > "$OUT/alarm-scheduled.txt" || true
+# Two alarms expected: the test alarm, and the sample task's alarm set from the page through the bridge.
+n=$(grep -c "com.angel.app.action.FIRE" "$OUT/alarm-scheduled.txt" || true)
+echo "alarms scheduled by Angel: $n" >> "$OUT/checks.txt"
+if [ "${n:-0}" -lt 2 ]; then echo "Task alarm from the page was not scheduled" >> "$OUT/problems.txt"; fi
 adb shell input keyevent KEYCODE_HOME; sleep 1
 adb shell input keyevent KEYCODE_SLEEP; sleep 32
 shot 09-alarm-ringing 0
@@ -44,5 +48,5 @@ adb shell dumpsys activity activities | grep -E "AlarmActivity|topResumedActivit
 adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null || true
 grep -E "AngelWeb|Angel|AndroidRuntime|FATAL" "$OUT/logcat-full.txt" | tail -300 > "$OUT/logcat.txt" || true
 if grep -q "FATAL EXCEPTION" "$OUT/logcat-full.txt"; then status=1; fi
-if ! grep -q "AlarmActivity" "$OUT/activities.txt"; then echo "Full-screen alarm did not show" >> "$OUT/problems.txt"; fi
+if grep -q "AlarmActivity" "$OUT/activities.txt"; then echo "full-screen alarm shown: yes" >> "$OUT/checks.txt"; else echo "Full-screen alarm did not show" >> "$OUT/problems.txt"; fi
 exit $status

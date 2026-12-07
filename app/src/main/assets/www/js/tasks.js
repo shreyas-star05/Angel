@@ -211,6 +211,13 @@ function upNextCard(it) {
   </section>`;
 }
 
+function endLabel(it) {
+  const d = dayDiff(it.start, it.end);
+  if (d === 0) return fmtTime(it.end);
+  if (d === 1) return `${fmtTime(it.end)} next day`;
+  return `${fmtDate(it.end)}, ${fmtTime(it.end)}`;
+}
+
 function timeline(items) {
   if (!items.length) return '';
   const groups = [];
@@ -237,7 +244,7 @@ function timeline(items) {
           <div class="tl-rail"><i></i></div>
           <div class="tl-block" style="--h:${Math.round(Math.min(it.minutes, 240) / 240 * 70)}px" data-act="open" data-id="${it.id}">
             <b>${it.task.title}</b>
-            <div class="t-meta"><span class="m">${icon('clock', 14)}${fmtTime(it.start)} to ${fmtTime(it.end)}</span>${dueChip(it.task)}${st}</div>
+            <div class="t-meta"><span class="m">${icon('clock', 14)}${fmtTime(it.start)} to ${endLabel(it)}</span>${dueChip(it.task)}${st}</div>
           </div>
         </div>`;
       })}
