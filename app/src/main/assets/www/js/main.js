@@ -150,7 +150,14 @@ on('theme', (d) => { S.night = !!d.night; applyTheme(); rerender(); });
 on('open', (d) => handleOpen(d));
 setInterval(() => { if (!overlays.length && !document.hidden && S.tab === 'tasks') rerender(); }, 60000);
 
-function handleOpen(d = {}) {
+async function handleOpen(d = {}) {
+  if (d.demo && !S.tasks.length) {
+    const t0 = performance.now();
+    await seedDemo();
+    document.querySelector('.welcome')?.remove();
+    console.info('[angel] sample data ' + Math.round(performance.now() - t0) + ' ms');
+    rerender();
+  }
   if (d.task) {
     const t = S.tasks.find((x) => x.id === d.task);
     switchTab('tasks');
@@ -264,7 +271,7 @@ async function boot() {
   buildTabs();
   applyTheme();
   await applyNativeActions(native.takeActions());
-  if (demo && !S.tasks.length) await seedDemo();
+  if (demo && !S.tasks.length) { const t0 = performance.now(); await seedDemo(); console.info('[angel] sample data ' + Math.round(performance.now() - t0) + ' ms'); }
   render();
   syncAllAlarms();
   if (!S.settings.onboarded) welcome();
@@ -273,6 +280,7 @@ async function boot() {
   if (info.task) handleOpen({ task: info.task });
   const sp = document.getElementById('splash');
   if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 320); }
+  console.info('[angel] boot ' + Math.round(performance.now()) + ' ms');
 }
 
 boot().catch((e) => {

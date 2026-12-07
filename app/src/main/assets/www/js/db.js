@@ -94,6 +94,6 @@ export async function kvDel(k) {
 
 export async function init() {
   await open();
-  try { await navigator.storage?.persist?.(); } catch (e) { /* optional */ }
+  try { navigator.storage?.persist?.().catch(() => {}); } catch (e) { /* optional */ }
   return !memoryOnly;
 }

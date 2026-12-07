@@ -16,6 +16,7 @@ adb install -r -g apks/AngelTest.apk > "$OUT/install.txt" 2>&1 || status=1
 adb shell settings put system screen_off_timeout 600000 || true
 adb logcat -c
 
+go; shot 00-first-launch 10
 go --ez demo true --es screen tasks; shot 01-tasks 14
 go --es screen timeline; shot 02-timeline 4
 go --es screen tasks; sleep 2
@@ -47,6 +48,7 @@ adb shell dumpsys activity activities | grep -E "AlarmActivity|topResumedActivit
 
 adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null || true
 grep -E "AngelWeb|Angel|AndroidRuntime|FATAL" "$OUT/logcat-full.txt" | tail -300 > "$OUT/logcat.txt" || true
+grep -o "\[angel\][^\"]*" "$OUT/logcat-full.txt" | head -5 >> "$OUT/checks.txt" || true
 if grep -q "FATAL EXCEPTION" "$OUT/logcat-full.txt"; then status=1; fi
 if grep -q "AlarmActivity" "$OUT/activities.txt"; then echo "full-screen alarm shown: yes" >> "$OUT/checks.txt"; else echo "Full-screen alarm did not show" >> "$OUT/problems.txt"; fi
 exit $status
