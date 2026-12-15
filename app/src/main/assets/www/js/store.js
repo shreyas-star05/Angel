@@ -1,10 +1,13 @@
 // App state and saving. Tasks and voice notes are kept as plain records;
 // journal entries are kept only in encrypted form (see journal.js).
 import * as db from './db.js';
+import { DEFAULT_RULES } from './planner.js';
 
 export const DEFAULT_SETTINGS = {
   name: '', theme: 'system', sounds: true, dayStart: 540, dayEnd: 1260, defaultDuration: 30,
   lang: 'en-IN', onboarded: false, lastBackup: null,
+  // How Angel orders tasks: the ten rules (all on), lunch 1:00 to 1:45 PM, and a morning person by default.
+  rules: { ...DEFAULT_RULES }, lunchStart: 780, lunchEnd: 825, peak: 'morning',
 };
 
 export const S = {

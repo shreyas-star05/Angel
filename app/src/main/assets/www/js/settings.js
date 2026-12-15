@@ -7,6 +7,7 @@ import { native, inApp, saveFile } from './native.js';
 import { LANGS, pickLanguage } from './voice.js';
 import { changePasswordFlow, forgotFlow, lockJournal } from './journal.js';
 import { syncAllAlarms } from './tasks.js';
+import { RULES, rulesOf } from './planner.js';
 
 export function openSettings() {
   const st = S.settings;
@@ -40,6 +41,19 @@ export function openSettings() {
         <div class="row" style="margin-bottom:12px"><input type="time" class="input grow" id="sds" value="${minutesToInput(st.dayStart)}" aria-label="Day starts"><span class="muted" style="font-weight:800">to</span><input type="time" class="input grow" id="sde" value="${minutesToInput(st.dayEnd)}" aria-label="Day ends"></div>
         <div class="set-row"><div class="grow"><b>Usual time needed</b><small>Used when you don't set one.</small></div>
           <select class="input" id="sdur" style="width:auto">${[15, 30, 45, 60, 90].map((m) => html`<option value="${m}" ${st.defaultDuration === m ? 'selected' : ''}>${fmtDur(m)}</option>`)}</select></div>
+      </section>
+
+      <section class="card set-card" id="srules">
+        <h3>${icon('list-ordered', 18)} How Angel orders tasks</h3>
+        <p class="muted small" style="margin-bottom:10px">Ten rules a good personal assistant would weigh. No AI and no internet: switch off any you don't want.</p>
+        ${RULES.map((r) => html`<div class="set-row"><div class="grow"><b>${r.name}</b><small>${r.what}</small></div><label class="switch"><input type="checkbox" data-rule="${r.id}" ${rulesOf(st)[r.id] ? 'checked' : ''} aria-label="${r.name}"><span></span></label></div>`)}
+        <div class="set-row"><div class="grow"><b>Lunch</b><small>Kept free when Protected lunch is on.</small></div></div>
+        <div class="row" style="margin-bottom:12px"><input type="time" class="input grow" id="sls" value="${minutesToInput(st.lunchStart ?? 780)}" aria-label="Lunch starts"><span class="muted" style="font-weight:800">to</span><input type="time" class="input grow" id="sle" value="${minutesToInput(st.lunchEnd ?? 825)}" aria-label="Lunch ends"></div>
+        <div class="set-row"><div class="grow"><b>Best hours</b><small>Energy match puts focus work here.</small></div></div>
+        <div class="seg" id="speak" style="margin-bottom:6px">
+          <button data-p="morning" class="${(st.peak || 'morning') === 'morning' ? 'on' : ''}">${icon('sun', 16)} Morning person</button>
+          <button data-p="evening" class="${st.peak === 'evening' ? 'on' : ''}">${icon('moon', 16)} Evening person</button>
+        </div>
       </section>
 
       <section class="card set-card">
@@ -90,6 +104,20 @@ export function openSettings() {
       $('#sds').addEventListener('change', day);
       $('#sde').addEventListener('change', day);
       $('#sdur').addEventListener('change', (e) => saveSettings({ defaultDuration: Number(e.target.value) }));
+      document.querySelectorAll('#srules [data-rule]').forEach((box) => box.addEventListener('change', (e) => {
+        saveSettings({ rules: { ...rulesOf(S.settings), [e.target.dataset.rule]: e.target.checked } });
+      }));
+      const lunch = () => {
+        const s = inputToMinutes($('#sls').value), en = inputToMinutes($('#sle').value);
+        if (en <= s || en - s > 180) { toast('Lunch needs an end after its start, up to 3 hours.'); $('#sls').value = minutesToInput(S.settings.lunchStart ?? 780); $('#sle').value = minutesToInput(S.settings.lunchEnd ?? 825); return; }
+        saveSettings({ lunchStart: s, lunchEnd: en });
+      };
+      $('#sls').addEventListener('change', lunch);
+      $('#sle').addEventListener('change', lunch);
+      document.querySelectorAll('#speak button').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('#speak button').forEach((x) => x.classList.toggle('on', x === b));
+        saveSettings({ peak: b.dataset.p });
+      }));
       $('#slang').addEventListener('click', () => { entry.close(); pickLanguage(); });
       $('#spack')?.addEventListener('click', () => toast(native.downloadVoicePack(S.settings.lang)));
       el.querySelectorAll('[data-fix]').forEach((b) => b.addEventListener('click', async () => {

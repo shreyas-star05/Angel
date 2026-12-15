@@ -1,6 +1,6 @@
 // Tasks tab: smart order, "Up next", timeline, done list, and the add/edit sheet.
 import { S, putTask, dropTask, rerender } from './store.js';
-import { plan, PRI_LABEL } from './planner.js';
+import { plan, PRI_LABEL, RULES, rulesOf, overloadFix, breakDown } from './planner.js';
 import { parseTask } from './parse.js';
 import {
   html, raw, icon, uid, sleep, debounce, fmtTime, fmtDay, fmtDate, fmtWhen, fmtWhenPhrase, fmtDur, fmtDurShort,
@@ -176,7 +176,7 @@ function taskRow(it, n, { showRank = true } = {}) {
       <div class="t-title">${t.title}</div>
       <div class="t-meta">
         <span class="m"><i class="dot"></i>${PRI_LABEL[t.priority] || 'Medium'}</span>
-        <span class="m">${icon('timer', 14)}${fmtDurShort(it.minutes)}</span>
+        <span class="m">${icon('timer', 14)}${fmtDurShort(it.planned ?? it.minutes)}</span>
         ${aAt && aAt > Date.now() ? html`<span class="m">${icon('alarm-clock', 14)}${fmtTime(aAt)}</span>` : ''}
         ${photoThumbs(t)}
       </div>
@@ -199,7 +199,7 @@ function upNextCard(it) {
     <div class="due ${it.overdue ? 'over' : ''}">${icon('calendar-clock', 20)}${dueText}</div>
     <div class="meta">
       <span class="chip ${PRI_CLASS[t.priority]}"><i class="dot"></i>${PRI_LABEL[t.priority] || 'Medium'} priority</span>
-      <span class="chip">${icon('timer', 14)}${fmtDur(it.minutes)}</span>
+      <span class="chip">${icon('timer', 14)}${fmtDur(it.planned ?? it.minutes)}</span>
       ${it.latestStart && !it.overdue ? html`<span class="chip">${icon('hourglass', 14)}Start by ${fmtWhenPhrase(it.latestStart, true)}</span>` : ''}
       ${aAt && aAt > Date.now() ? html`<span class="chip">${icon('alarm-clock', 14)}${fmtTime(aAt)}</span>` : ''}
     </div>
@@ -272,9 +272,11 @@ export function tasksView() {
     const list = q ? items.filter((it) => match(it.task)) : items.slice(1);
     body = html`
       ${!q && p.top ? upNextCard(p.top) : ''}
-      ${!q && p.totals.overloaded ? html`<div class="load">${icon('battery-warning', 20)}<span>Today's deadlines need ${fmtDur(p.totals.needToday)} of work, but your day has ${fmtDur(p.totals.haveToday)} left. Move something to tomorrow?</span></div>` : ''}
+      ${!q && p.totals.overloaded ? html`<div class="load">${icon('battery-warning', 20)}<span class="grow">${p.totals.needToday > p.totals.haveToday
+        ? `Today's deadlines need ${fmtDur(p.totals.needToday)} of work, but your day has ${fmtDur(p.totals.haveToday)} left.`
+        : `Today has ${fmtDur(p.totals.focusDueToday)} of focus work, more than the 4-hour daily limit.`}</span><button class="btn sm" data-act="fixload">${icon('wand-sparkles', 16)} Fix it</button></div>` : ''}
       ${!items.length && !q ? emptyTasks(doneToday) : ''}
-      ${list.length ? html`<div class="section-h"><h3>${q ? 'Matching tasks' : 'Coming up'}</h3>${q ? '' : html`<button class="btn sm ghost" data-act="howto">${icon('info', 16)} How it's ordered</button>`}</div>
+      ${list.length ? html`<div class="section-h"><h3>${q ? 'Matching tasks' : 'Coming up'}</h3>${q ? '' : html`<span class="row" style="gap:6px"><button class="btn sm ghost" data-act="replan" aria-label="Plan again">${icon('refresh-cw', 16)} Refresh</button><button class="btn sm ghost" data-act="howto">${icon('info', 16)} How</button></span>`}</div>
         <div class="list">${list.map((it, i) => taskRow(it, i))}</div>` : ''}
       ${q && !list.length ? html`<p class="muted" style="text-align:center;margin-top:30px;font-weight:700">No tasks match "${S.query}".</p>` : ''}`;
   } else if (S.taskView === 'timeline') {
@@ -329,6 +331,30 @@ export async function onTasksClick(e, el) {
   if (act === 'open') { const t = S.tasks.find((x) => x.id === id); if (t) openTaskSheet(t); return; }
   if (act === 'view') { S.taskView = el.dataset.v; native.haptic('tick'); rerender(); return; }
   if (act === 'howto') { howItsOrdered(); return; }
+  if (act === 'replan') {
+    native.haptic('tick');
+    rerender();
+    toast(`Planned again at ${fmtTime(Date.now())}.`);
+    return;
+  }
+  if (act === 'fixload') {
+    const moves = overloadFix(S.tasks, Date.now(), S.settings);
+    if (!moves.length) { toast('Nothing needs to move.'); return; }
+    const names = moves.map((m) => `"${m.task.title}"`).join(', ');
+    if (!(await ask({ title: `Move ${moves.length === 1 ? 'a task' : `${moves.length} tasks`} to tomorrow?`, text: `${names} ${moves.length === 1 ? 'moves' : 'move'} to the same time tomorrow, so today's most important work fits.`, ok: 'Move' }))) return;
+    for (const m of moves) {
+      const t = S.tasks.find((x) => x.id === m.task.id);
+      if (!t) continue;
+      t.due = m.newDue;
+      if (t.alarm && t.alarm.on && t.alarm.mode !== 'custom') t.alarm.at = null;
+      t.updatedAt = Date.now();
+      await putTask(t);
+      syncAlarm(t);
+    }
+    native.haptic('confirm');
+    toast(moves.length === 1 ? 'Moved to tomorrow.' : `Moved ${moves.length} tasks to tomorrow.`);
+    return;
+  }
   if (act === 'cleardone') {
     if (await ask({ title: 'Clear finished tasks?', text: 'They will be deleted for good, with their photos.', ok: 'Clear', danger: true })) {
       for (const t of S.tasks.filter((x) => x.done)) { await deletePhotos(t.photos || []); await dropTask(t.id); }
@@ -338,14 +364,13 @@ export async function onTasksClick(e, el) {
 }
 
 function howItsOrdered() {
+  const R = rulesOf(S.settings);
   sheet({
     title: 'How Angel orders tasks',
     body: html`<div style="font-weight:600">
-      <p style="margin-bottom:12px">Angel looks at three things you give each task: <b>priority</b>, <b>deadline</b> and <b>time needed</b>. It then builds a plan inside your day, one task after another.</p>
-      <div class="card" style="padding:14px 16px;margin-bottom:12px"><b style="font-family:var(--f-head)">1. Nothing slips</b><p class="muted">It never puts a task first if that would make another task miss its deadline, when that task could still be done on time.</p></div>
-      <div class="card" style="padding:14px 16px;margin-bottom:12px"><b style="font-family:var(--f-head)">2. Most important and urgent next</b><p class="muted">From the tasks that pass rule 1, it picks the highest score: priority (High 3, Medium 2, Low 1) times urgency (rises as the "start by" time gets close) with a small bonus for quick tasks. A task with no deadline counts as gently urgent.</p></div>
-      <div class="card" style="padding:14px 16px;margin-bottom:12px"><b style="font-family:var(--f-head)">3. Honest warnings</b><p class="muted">If a deadline can't be met even in the best order, the task is marked "will run late", and the top of the list tells you when today's work doesn't fit in the time left.</p></div>
-      <p class="muted small">"Start by" = the deadline minus the time needed, counted inside your day.</p>
+      <p style="margin-bottom:12px">Angel looks at each task's <b>priority</b>, <b>deadline</b> and <b>time needed</b>, then builds a plan inside your day with these rules. No AI and no internet. Switch any off in Settings.</p>
+      ${RULES.map((r, i) => html`<div class="card" style="padding:12px 14px;margin-bottom:10px;${R[r.id] ? '' : 'opacity:.55'}"><b style="font-family:var(--f-head)">${i + 1}. ${r.name}${R[r.id] ? '' : ' (off)'}</b><p class="muted">${r.what}</p></div>`)}
+      <p class="muted small">Refresh plans again from this minute. When today's work doesn't fit, Fix it moves the least important tasks to tomorrow. Tasks of an hour or more can be broken into steps from the task itself.</p>
     </div>`,
   });
 }
@@ -420,6 +445,10 @@ export function openTaskSheet(existing = null, preset = {}) {
         <p class="small" id="atxt" style="margin-top:8px;font-weight:800"></p>
       </div>
     </div>
+    <div class="field">
+      <div class="row"><span class="label grow" style="margin:0">${icon('calendar-clock', 17)} At a fixed time</span><label class="switch"><input type="checkbox" id="tfixed" ${f.fixed ? 'checked' : ''} aria-label="At a fixed time"><span></span></label></div>
+      <small class="muted">For appointments: it stays at its deadline time and Angel plans other tasks around it.</small>
+    </div>
     <div class="field"><span class="label">${icon('image', 17)} Photos</span>
       <div class="photo-add"><button class="btn sm" id="pcam">${icon('camera', 18)} Camera</button><button class="btn sm" id="pgal">${icon('image', 18)} Gallery</button></div>
       <div class="photos" id="ph"></div>
@@ -429,7 +458,7 @@ export function openTaskSheet(existing = null, preset = {}) {
     </div>`;
   const foot = isNew
     ? html`<button class="btn gold big" id="save">${icon('plus', 22)} Add task</button>`
-    : html`<button class="btn big icon-only" id="del" aria-label="Delete task">${icon('trash-2', 22)}</button><button class="btn gold big" id="save">${icon('check', 22)} Save</button>`;
+    : html`<button class="btn big icon-only" id="del" aria-label="Delete task">${icon('trash-2', 22)}</button>${Number(f.duration) >= 60 ? html`<button class="btn big icon-only" id="split" aria-label="Break into steps">${icon('scissors', 22)}</button>` : ''}<button class="btn gold big" id="save">${icon('check', 22)} Save</button>`;
 
   const entry = sheet({
     title: isNew ? 'New task' : 'Edit task',
@@ -613,6 +642,8 @@ export function openTaskSheet(existing = null, preset = {}) {
         if (!title) { tt.classList.add('shake'); tt.focus(); setTimeout(() => tt.classList.remove('shake'), 450); return; }
         f.title = title;
         f.notes = nt.value.trim();
+        f.fixed = !!$('#tfixed')?.checked;
+        if (f.fixed && (f.due == null || !f.dueHasTime)) { toast('A fixed-time task needs a deadline with a time.'); return; }
         if (f.alarm.on && f.alarm.mode !== 'custom') f.alarm.at = alarmAt(f);
         const at = alarmAt(f);
         if (f.alarm.on && (!at || at <= Date.now())) { toast('The alarm time has passed. Pick a later time or switch the alarm off.'); return; }
@@ -624,6 +655,21 @@ export function openTaskSheet(existing = null, preset = {}) {
         native.haptic('confirm');
         if (f.alarm.on && !ok) toast('Android blocked the alarm. Open Settings > Alarms to allow it.');
         else toast(isNew ? `Added "${f.title}"` : 'Saved.');
+      });
+      $('#split')?.addEventListener('click', async () => {
+        const parts = breakDown({ ...f, title: tt.value.trim() || f.title });
+        if (!parts.length) { toast('Only tasks of an hour or more can be broken down.'); return; }
+        if (!(await ask({ title: `Break into ${parts.length} steps?`, text: `${parts.map((x) => fmtDurShort(x.duration)).join(' + ')}, each with the same priority and deadline. The original task is replaced.`, ok: 'Break it' }))) return;
+        native.cancelAlarm(f.id);
+        const base = Date.now();
+        for (const [i, part] of parts.entries()) {
+          await putTask({ ...part, id: uid('t'), alarm: null, photos: i === 0 ? [...(f.photos || [])] : [], done: false, createdAt: base + i, updatedAt: base + i });
+        }
+        await dropTask(f.id);
+        dirty = false;
+        entry.close(true);
+        native.haptic('confirm');
+        toast(`Broken into ${parts.length} steps.`);
       });
       $('#del')?.addEventListener('click', async () => {
         if (!(await ask({ title: 'Delete this task?', text: `"${f.title}" and its photos will be gone for good.`, ok: 'Delete', danger: true }))) return;
