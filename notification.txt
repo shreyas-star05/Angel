@@ -1,0 +1,36 @@
+Current Notification Manager state:
+  Notification List:
+    NotificationRecord(0x0b6bee78: pkg=com.angel.app.debug user=UserHandle{0} id=1003 tag=null importance=4 key=0|com.angel.app.debug|1003|null|10192: Notification(channel=angel_alarms_v1 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x94 color=0xffffd23f category=alarm actions=2 vis=PUBLIC))
+      uid=10192 userId=0
+      opPkg=com.angel.app.debug
+      icon=Icon(typ=RESOURCE pkg=com.angel.app.debug id=0x7f040008)
+      flags=0x94
+      originalFlags=0x94
+      pri=2
+      key=0|com.angel.app.debug|1003|null|10192
+      seen=false
+      groupKey=0|com.angel.app.debug|1003|null|10192
+      notification=
+            fullscreenIntent=PendingIntent{86d4951: PendingIntentRecord{d66bdb6 com.angel.app.debug startActivity (allowlist: 8a868ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            contentIntent=PendingIntent{88515b6: PendingIntentRecord{1cae121 com.angel.app.debug startActivity (allowlist: 8a868ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=PendingIntent{e0be2b7: PendingIntentRecord{57b5678 com.angel.app.debug broadcastIntent (allowlist: 8a868ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            number=0
+            groupAlertBehavior=0
+            when=1797304816059
+            tickerText=null
+            vis=1
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0xffffd23f
+            timeout=1970-01-01 00:10:00
+            actions={
+                [0] "Done" -> PendingIntent{aad7a24: PendingIntentRecord{3506ab7 com.angel.app.debug broadcastIntent (allowlist: 8a868ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Snooze 10 min" -> PendingIntent{2ec298d: PendingIntentRecord{2ac9151 com.angel.app.debug broadcastIntent (allowlist: 8a868ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }
+            extras={
+                android.title=String (Test alarm)
+                android.reduced.images=Boolean (true)
+                android.subText=null
+                android.template=String (android.app.Notification$BigTextStyle)
+                android.showChronometer=Boolean (false)
