@@ -275,7 +275,7 @@ class MainActivity : ComponentActivity() {
             i.getStringExtra("screen")?.let { launch.put("screen", it) }
             i.getStringExtra("fake_speech")?.let {
                 mic.testEngine = ComponentName(this, "com.angel.app.FakeSpeech")
-                getSharedPreferences("fake", MODE_PRIVATE).edit().putString("scene", it).commit()
+                getSharedPreferences("fake", MODE_PRIVATE).edit().putString("scene", it).putInt("line", 0).commit()
             }
             val s = i.getIntExtra("test_alarm", 0)
             if (s > 0) Alarms.schedule(this, "test", System.currentTimeMillis() + s * 1000L, "Test alarm", "Ringing from the automatic check")

@@ -85,6 +85,7 @@ export function recorder({ title = 'New voice note', onDone, existing = '' } = {
   let seconds = 0;
   let running = false;
   let session = null;
+  let turn = 0;
   let finishing = false;
   let level = 0;
   const timer = setInterval(() => { if (running) { seconds++; clk.textContent = fmtClock(seconds); } }, 1000);
@@ -117,14 +118,15 @@ export function recorder({ title = 'New voice note', onDone, existing = '' } = {
     running = true;
     say('Listening…');
     el.querySelector('[data-pause]').innerHTML = String(icon('pause', 26));
+    const mine = ++turn; // after pause and play, the first session's goodbye must not stop the second
     session = listen({
       lang: S.settings.lang,
       onPartial: (p) => { partial = p; level = Math.max(level, 0.55); if (running) say('Listening…'); paint(); },
       onPiece: (t) => { if (t) pieces.push(t); partial = ''; paint(); },
       onLevel: (v) => { level = Math.max(level * 0.6, v); },
-      onHint: (m) => { if (running) say(m); },
-      onState: (s) => { if (s !== 'stopped') return; if (finishing) finish(); else if (running) halted('Paused. Tap play to go on.'); },
-      onError: (m) => { toast(m); if (finishing) finish(); else halted('Stopped'); },
+      onHint: (m) => { if (mine === turn && running) say(m); },
+      onState: (s) => { if (s !== 'stopped' || mine !== turn) return; if (finishing) finish(); else if (running) halted('Paused. Tap play to go on.'); },
+      onError: (m) => { if (mine !== turn) return; toast(m); if (finishing) finish(); else halted('Stopped'); },
     });
   }
   function pause() {

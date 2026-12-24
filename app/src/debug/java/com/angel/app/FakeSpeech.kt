@@ -15,13 +15,14 @@ class FakeSpeech : RecognitionService() {
     private val h = Handler(Looper.getMainLooper())
     private var call: Callback? = null
     private var long = false
-    private var line = 0
     private val lines = listOf("I went to", "the market today", "and bought mangoes", "remind me to call Mom tomorrow")
 
     private fun words(t: String) = Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf(t)) }
 
     override fun onStartListening(i: Intent, c: Callback) {
-        val scene = getSharedPreferences("fake", MODE_PRIVATE).getString("scene", "").orEmpty()
+        val notes = getSharedPreferences("fake", MODE_PRIVATE)
+        val scene = notes.getString("scene", "").orEmpty()
+        val line = notes.getInt("line", 0)
         val wantsLong = i.hasExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION)
         val offline = i.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
         Log.i("FakeSpeech", "start scene=$scene long=$wantsLong offline=$offline line=$line lang=${i.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE)}")
@@ -40,7 +41,8 @@ class FakeSpeech : RecognitionService() {
             } else later(200) { c.error(SpeechRecognizer.ERROR_CLIENT) }
             // an engine that has never heard of long sessions: stops at every pause
             "short" -> if (line < lines.size) {
-                val t = lines[line++]
+                val t = lines[line]
+                notes.edit().putInt("line", line + 1).commit()
                 later(200) { c.partialResults(words(t.substringBefore(' '))) }
                 later(500) { c.partialResults(words("")) }
                 later(600) { c.results(words(t)) }
