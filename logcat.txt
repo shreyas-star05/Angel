@@ -1,0 +1,4 @@
+12-24 19:54:15.329  2272  2272 D AngelWeb: LOG [angel] boot 1646 ms @https://appassets.androidplatform.net/js/main.js:283
+12-24 19:54:21.944  2272  2272 I Angel   : rescheduling alarms: android.intent.action.BOOT_COMPLETED
+12-24 19:54:28.015  2272  2272 D AngelWeb: LOG [angel] sample data 5844 ms @https://appassets.androidplatform.net/js/main.js:158
+12-24 19:55:45.719  2272  2272 I Angel   : alarm ringing: test

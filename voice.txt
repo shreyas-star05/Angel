@@ -1,0 +1,19 @@
+PASS one long session: words arrive I went to the market today and bought mangoes. Remind me to call Mom tomorrow.
+PASS pauses do not restart it 1
+PASS pieces join into sentences I went to the market today and bought mangoes. Remind me to call Mom tomorrow.
+PASS an engine that stops at pauses is started again 5
+PASS same text from it, nothing twice I went to the market today and bought mangoes. Remind me to call Mom tomorrow.
+PASS engine that refuses long sessions still works It works anyway.
+PASS without internet it switches to the offline pack Offline works.
+PASS no internet and no pack: it says so instead of pretending to listen Stopped
+PASS the message tells what to do 
+PASS sound but no words: a hint appears I hear sound but no words. Check the language, or speak a little closer.
+PASS last words after Done are kept, once These are my last words.
+PASS pause then play at once: the new session is heard ('Listening…', 'I went to the market today. I went to the market today and bought mangoes. Remind me to call Mom tomorrow.')
+PASS leaving the app pauses it and says so Paused. Tap play to go on.
+PASS play goes on after coming back 
+PASS task mic waits through short pauses Submit report by Friday 5pm high priority takes 2 hours I went to the market today and bought mangoes
+PASS screen may switch off before listening 
+PASS screen stays on while listening 
+PASS screen may switch off again after []
+PASS no crash 

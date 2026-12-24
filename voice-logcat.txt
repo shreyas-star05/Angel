@@ -1,0 +1,4 @@
+12-24 19:57:29.905  6199  6199 I FakeSpeech: start scene=long long=true offline=false line=0 lang=en-IN
+12-24 19:57:32.092  6199  6199 I Angel   : listening ended
+12-24 19:57:32.094  6199  6199 E SpeechRecognizer: not connected to the recognition service
+12-24 19:57:32.094   519   519 I RemoteSpeechRecognitionService: Connection to speech recognition service lost, but no #startListening has been invoked yet.

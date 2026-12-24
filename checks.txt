@@ -1,0 +1,4 @@
+alarms scheduled by Angel: 3
+[angel] boot 1646 ms @https://appassets.androidplatform.net/js/main.js:283
+[angel] sample data 5844 ms @https://appassets.androidplatform.net/js/main.js:158
+full-screen alarm shown: yes

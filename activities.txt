@@ -1,0 +1,10 @@
+  * Task{9c10e07 #9 type=standard I=com.angel.app.debug/com.angel.app.AlarmActivity U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    mLastPausedActivity: ActivityRecord{2919c46 u0 com.angel.app.debug/com.angel.app.AlarmActivity t9}
+    topResumedActivity=ActivityRecord{2919c46 u0 com.angel.app.debug/com.angel.app.AlarmActivity t9}
+    * Hist  #0: ActivityRecord{2919c46 u0 com.angel.app.debug/com.angel.app.AlarmActivity t9}
+      Intent { flg=0x10840000 cmp=com.angel.app.debug/com.angel.app.AlarmActivity (has extras) }
+      rootOfTask=true task=Task{9c10e07 #9 type=standard I=com.angel.app.debug/com.angel.app.AlarmActivity}
+      mActivityComponent=com.angel.app.debug/com.angel.app.AlarmActivity
+      windows=[Window{4be5def u0 com.angel.app.debug/com.angel.app.AlarmActivity}]
+    Resumed: ActivityRecord{2919c46 u0 com.angel.app.debug/com.angel.app.AlarmActivity t9}
+  ResumedActivity: ActivityRecord{2919c46 u0 com.angel.app.debug/com.angel.app.AlarmActivity t9}

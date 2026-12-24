@@ -1,0 +1,59 @@
+      whenElapsed=+14s305ms maxWhenElapsed=+29s299ms
+      operation=PendingIntent{2fb6d3a: PendingIntentRecord{5315deb com.google.android.gms/com.google.android.gms.vision broadcastIntent}}
+    RTC_WAKEUP #11: Alarm{f64c748 type 0 origWhen 1798142145711 whenElapsed 132223 com.angel.app.debug}
+      tag=*walarm*:com.angel.app.action.FIRE
+      type=RTC_WAKEUP origWhen=2026-12-24 19:55:45.711 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+16s959ms app_standby=-3s33ms device_idle=-- battery_saver=-- tare=-3s33ms
+      whenElapsed=+16s959ms maxWhenElapsed=+16s959ms
+      Alarm clock:
+        triggerTime=2026-12-24 19:55:45.711
+        showIntent=PendingIntent{c50f9e1: PendingIntentRecord{fa32306 com.angel.app.debug startActivity}}
+      operation=PendingIntent{9c5edc7: PendingIntentRecord{6a30ff4 com.angel.app.debug broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #12: Alarm{d02531d type 3 origWhen 142283 whenElapsed 142283 android}
+      tag=*alarm*:*job.delay*
+      type=ELAPSED origWhen=+27s19ms window=+26s343ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+27s19ms app_standby=-8s105ms device_idle=-- battery_saver=-- tare=-8s105ms
+      whenElapsed=+27s19ms maxWhenElapsed=+53s362ms
+      listener=android.app.AlarmManager$ListenerWrapper@4be6992
+    ELAPSED #13: Alarm{2299f63 type 3 origWhen 146512 whenElapsed 146512 android}
+--
+      whenElapsed=+1m53s753ms maxWhenElapsed=+4m8s753ms
+      operation=PendingIntent{3d9c8d5: PendingIntentRecord{8a998ea com.google.android.gms startService}}
+    RTC_WAKEUP #16: Alarm{bc997db type 0 origWhen 1798142303935 whenElapsed 290446 com.angel.app.debug}
+      tag=*walarm*:com.angel.app.action.FIRE
+      type=RTC_WAKEUP origWhen=2026-12-24 19:58:23.935 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+2m55s182ms app_standby=-1m0s741ms device_idle=-- battery_saver=-- tare=-1m0s741ms
+      whenElapsed=+2m55s182ms maxWhenElapsed=+2m55s182ms
+      Alarm clock:
+        triggerTime=2026-12-24 19:58:23.935
+        showIntent=PendingIntent{f7c9278: PendingIntentRecord{d7b1d51 com.angel.app.debug startActivity}}
+      operation=PendingIntent{e0059b6: PendingIntentRecord{a3fd6b7 com.angel.app.debug broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #17: Alarm{9245e24 type 3 origWhen 300000 whenElapsed 300000 com.google.android.gms}
+      tag=*alarm*:com.google.android.gms.platformconfigurator.POST_BOOT
+      type=ELAPSED origWhen=+3m4s736ms window=+2m24s930ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+3m4s736ms app_standby=-4s199ms device_idle=-- battery_saver=-8s505ms tare=-8s505ms
+      whenElapsed=+3m4s736ms maxWhenElapsed=+5m29s666ms
+      operation=PendingIntent{d033d8d: PendingIntentRecord{f305b42 com.google.android.gms/com.google.android.gms.platformconfigurator startService}}
+    ELAPSED #18: Alarm{a712753 type 3 origWhen 361911 whenElapsed 361911 com.google.android.gms}
+--
+  Temporary Quota Reserves:
+  
+  Next wake from idle: Alarm{f64c748 type 0 origWhen 1798142145711 whenElapsed 132223 com.angel.app.debug}
+    tag=*walarm*:com.angel.app.action.FIRE
+    type=RTC_WAKEUP origWhen=2026-12-24 19:55:45.711 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+    policyWhenElapsed: requester=+16s959ms app_standby=-3s33ms device_idle=-- battery_saver=-- tare=-3s33ms
+    whenElapsed=+16s959ms maxWhenElapsed=+16s959ms
+    Alarm clock:
+      triggerTime=2026-12-24 19:55:45.711
+      showIntent=PendingIntent{c50f9e1: PendingIntentRecord{fa32306 com.angel.app.debug startActivity}}
+    operation=PendingIntent{9c5edc7: PendingIntentRecord{6a30ff4 com.angel.app.debug broadcastIntent}}
+    idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+  
+  Past-due non-wakeup alarms: (none)
+    Number of delayed alarms: 0, total delay time: 0
+    Max delay time: 0, max non-interactive time: 0
+  
+  Broadcast ref count: 0
+  PendingIntent send count: 9
