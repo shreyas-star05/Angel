@@ -34,7 +34,15 @@ class Page:
             m = json.loads(s.ws.recv())
             if m.get('id') == s.n:
                 r = m['result']; return 'JS ERROR ' + json.dumps(r['exceptionDetails'])[:300] if 'exceptionDetails' in r else r['result'].get('value')
-sh('input keyevent WAKEUP'); sh('wm dismiss-keyguard'); sh(f'am force-stop {PKG}'); sh('logcat -c')
+awake = lambda: re.findall(r"SCREEN_BRIGHT_WAKE_LOCK +'WindowManager[^\n]*", sh('dumpsys power'))
+def flags():
+    name, out = '', []
+    for l in sh('dumpsys window windows').splitlines():
+        if re.search(r'Window #\d+ Window\{', l): name = l.strip()[:120]
+        elif 'KEEP_SCREEN_ON' in l or 'mHoldScreenWindow' in l: out.append(name + ' :: ' + l.strip()[:160])
+    return out
+sh('input keyevent WAKEUP'); print('before anything', awake(), flags(), sh('settings get global stay_on_while_plugged_in')); sh('wm dismiss-keyguard'); sh(f'am force-stop {PKG}'); sh('logcat -c')
+sh(f'am start -W -n {ACT}'); time.sleep(5); print('plain start', awake(), flags()); sh(f'am force-stop {PKG}'); time.sleep(1); print('stopped', awake(), flags())
 sh(f'am start -W -n {ACT} --ez demo true --es screen voice --es fake_speech long'); p = Page(); time.sleep(6)
 def scene(name, tab='voice'):
     sh(f'am start -n {ACT} --es screen {tab} --es fake_speech {name}'); time.sleep(1.5); sh('logcat -c')
@@ -42,9 +50,7 @@ def text(sel): return p.js(f"document.querySelector('{sel}')?.textContent.trim()
 def tap(sel): return p.js(f"(()=>{{const e=document.querySelector('{sel}'); if(!e) return false; e.click(); return true}})()")
 starts = lambda: len(re.findall('FakeSpeech.*start scene', sh('logcat -d -s FakeSpeech')))
 heard = lambda: text('.recorder #tx') or ''
-awake = lambda: re.findall(r"SCREEN_BRIGHT_WAKE_LOCK +'WindowManager[^\n]*", sh('dumpsys power'))
 status = lambda: text('.recorder #stt span')
-flags = lambda: [l.strip()[:260] for l in sh('dumpsys window windows').splitlines() if 'KEEP_SCREEN_ON' in l or 'mHoldScreenWindow' in l]
 def record(name): scene(name); tap('[data-act=record]'); time.sleep(.6)
 def done():
     tap('.recorder [data-stop]'); until(lambda: not p.js("!!document.querySelector('.recorder')"), 6); time.sleep(1)
