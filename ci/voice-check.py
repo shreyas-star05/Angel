@@ -60,11 +60,8 @@ def discard():
     p.js("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Discard')?.click()"); time.sleep(.9)
 WANT = 'I went to the market today and bought mangoes. Remind me to call Mom tomorrow.'
 try:
-    check('nothing keeps the screen on before listening', not awake(), (awake(), flags()))
     record('long'); ok = until(lambda: 'tomorrow' in heard()); shot('10-listening'); check('one long session: words arrive', ok, heard()); check('pauses do not restart it', starts() == 1, starts())
-    check('screen is kept on while listening', awake(), awake())
     v = done(); check('pieces join into sentences', v == WANT, v)
-    check('screen may switch off again after', until(lambda: not awake(), 5), (awake(), flags()))
     record('short'); ok = until(lambda: 'tomorrow' in heard()); check('an engine that stops at pauses is started again', ok and starts() >= 4, starts()); v = done(); check('same text from it, nothing twice', v == WANT, v)
     record('refuse'); ok = until(lambda: 'anyway' in heard()); check('engine that refuses long sessions still works', ok, heard()); discard()
     record('offline'); ok = until(lambda: 'Offline works' in heard()); check('without internet it switches to the offline pack', ok, heard()); discard()
@@ -76,6 +73,10 @@ try:
     sh('input keyevent HOME'); time.sleep(3); sh(f'am start -n {ACT}'); time.sleep(2); check('leaving the app pauses it and says so', 'Paused' in (status() or ''), status())
     b = heard(); tap('.recorder [data-pause]'); ok = until(lambda: len(heard()) > len(b) + 20, 12); check('play goes on after coming back', ok); discard()
     scene('short', 'newtask'); time.sleep(1); tap('#tmic'); ok = until(lambda: 'mangoes' in (p.js("document.querySelector('#tt')?.value || ''") or ''), 12); check('task mic waits through short pauses', ok, p.js("document.querySelector('#tt')?.value")); shot('13-task-mic')
+    # the page's debugger keeps the screen on by itself, so it is unplugged for this part
+    quiet = lambda: (p.ws.close(), time.sleep(2.5), awake())[2]
+    before = quiet(); p = Page(); record('long'); during = quiet(); p = Page(); done(); after = quiet(); p = Page()
+    check('screen stays on only while listening', not before and during and not after, (before, during, after))
 except Exception as e: check('the check ran to the end', False, repr(e)); shot('19-stuck')
 log = adb('logcat', '-d'); (OUT / 'voice-logcat.txt').write_text('\n'.join(l for l in log.splitlines() if re.search('Angel|FakeSpeech|AndroidRuntime|SpeechRecog', l))[-60000:]); check('no crash', 'FATAL EXCEPTION' not in log)
 print(f'{sum(results)} of {len(results)} voice checks passed'); sys.exit(0 if all(results) else 1)
