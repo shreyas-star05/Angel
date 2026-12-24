@@ -1,6 +1,6 @@
 // Voice tab: record a voice note as live text, then summarise it offline.
 import { S, putNote, dropNote, rerender, saveSettings } from './store.js';
-import { html, icon, uid, fmtClock, fmtWhen, fmtWhenPhrase, fmtDurShort, firstWords, wordCount, sentenceCase, playTone } from './util.js';
+import { html, icon, uid, fmtClock, fmtWhen, fmtWhenPhrase, fmtDurShort, firstWords, wordCount, joinSpeech, playTone } from './util.js';
 import { sheet, ask, toast, autosize, celebrate, overlays } from './ui.js';
 import { native, listen, speechSupport } from './native.js';
 import { summarize } from './summary.js';
@@ -12,8 +12,6 @@ export const LANGS = [
   ['en-IN', 'English (India)'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['hi-IN', 'Hindi'], ['mr-IN', 'Marathi'],
 ];
 const langName = (c) => (LANGS.find((l) => l[0] === c) || LANGS[0])[1];
-
-const piece = (t) => { const s = sentenceCase(t.trim()); return s && !/[.!?…,]$/.test(s) ? s + '.' : s; };
 
 export function voiceView() {
   const q = S.query.trim().toLowerCase();
@@ -100,33 +98,38 @@ export function recorder({ title = 'New voice note', onDone, existing = '' } = {
   }, 70);
 
   const paint = () => {
-    const done = [existing, ...pieces.map(piece)].filter(Boolean).join(' ');
+    const done = [existing, ...joinSpeech(pieces)].filter(Boolean).join(' ');
     if (!done && !partial) { tx.innerHTML = String(html`<span class="ph">${running ? 'Start talking. Your words will appear here.' : 'Paused.'}</span>`); return; }
     tx.innerHTML = String(html`${done} ${partial ? html`<span class="partial">${partial}</span>` : ''}`);
     tx.scrollTop = tx.scrollHeight;
   };
 
+  const say = (text, paused) => { stt.className = paused ? 'state paused' : 'state'; stt.querySelector('span').textContent = text; };
+  /** The mic stopped without being asked to: say so, and make the button start it again. */
+  function halted(text) {
+    running = false;
+    say(text, true);
+    el.querySelector('[data-pause]').innerHTML = String(icon('play', 26));
+    paint();
+  }
   function start() {
+    if (partial) { pieces.push(partial); partial = ''; } // words the last session never finished
     running = true;
-    stt.className = 'state';
-    stt.querySelector('span').textContent = 'Listening…';
+    say('Listening…');
     el.querySelector('[data-pause]').innerHTML = String(icon('pause', 26));
     session = listen({
       lang: S.settings.lang,
-      onPartial: (p) => { partial = p; level = Math.max(level, 0.55); paint(); },
+      onPartial: (p) => { partial = p; level = Math.max(level, 0.55); if (running) say('Listening…'); paint(); },
       onPiece: (t) => { if (t) pieces.push(t); partial = ''; paint(); },
       onLevel: (v) => { level = Math.max(level * 0.6, v); },
-      onState: (s) => { if (s === 'stopped') { running = false; if (finishing) finish(); } },
-      onError: (m) => { running = false; toast(m); stt.className = 'state paused'; stt.querySelector('span').textContent = 'Stopped'; },
+      onHint: (m) => { if (running) say(m); },
+      onState: (s) => { if (s !== 'stopped') return; if (finishing) finish(); else if (running) halted('Paused. Tap play to go on.'); },
+      onError: (m) => { toast(m); if (finishing) finish(); else halted('Stopped'); },
     });
   }
   function pause() {
-    running = false;
     session?.stop();
-    stt.className = 'state paused';
-    stt.querySelector('span').textContent = 'Paused';
-    el.querySelector('[data-pause]').innerHTML = String(icon('play', 26));
-    paint();
+    halted('Paused');
   }
   const entry = { tryClose: () => discard(), close: () => cleanup() };
   function cleanup() {
@@ -145,7 +148,7 @@ export function recorder({ title = 'New voice note', onDone, existing = '' } = {
     finished = true;
     if (partial) pieces.push(partial);
     cleanup();
-    onDone?.(pieces.map(piece).filter(Boolean), seconds);
+    onDone?.(joinSpeech(pieces), seconds);
   }
   el.querySelector('[data-x]').addEventListener('click', discard);
   el.querySelector('[data-pause]').addEventListener('click', () => (running ? pause() : start()));

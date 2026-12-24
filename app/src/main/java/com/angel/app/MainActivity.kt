@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -272,6 +273,10 @@ class MainActivity : ComponentActivity() {
             // Only the test build: sample data and screens for the automatic emulator check.
             if (i.getBooleanExtra("demo", false)) launch.put("demo", true)
             i.getStringExtra("screen")?.let { launch.put("screen", it) }
+            i.getStringExtra("fake_speech")?.let {
+                mic.testEngine = ComponentName(this, "com.angel.app.FakeSpeech")
+                getSharedPreferences("fake", MODE_PRIVATE).edit().putString("scene", it).commit()
+            }
             val s = i.getIntExtra("test_alarm", 0)
             if (s > 0) Alarms.schedule(this, "test", System.currentTimeMillis() + s * 1000L, "Test alarm", "Ringing from the automatic check")
         }
@@ -298,6 +303,12 @@ class MainActivity : ComponentActivity() {
         emit("pause", "{}")
         onScreen = false
         super.onPause()
+    }
+
+    override fun onStop() {
+        // Android gives an app it can't see silence instead of the mic, so listening on would only lose words
+        if (mic.listening) mic.stop()
+        super.onStop()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -476,7 +487,7 @@ class MainActivity : ComponentActivity() {
         fun speechAvailable(): Boolean = mic.available()
 
         @JavascriptInterface
-        fun startListening(lang: String) = runOnUiThread { mic.start(lang) }
+        fun startListening(lang: String, session: Int) = runOnUiThread { mic.start(lang, session) }
 
         @JavascriptInterface
         fun stopListening() = runOnUiThread { mic.stop() }

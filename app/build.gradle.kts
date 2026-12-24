@@ -11,8 +11,8 @@ android {
         applicationId = "com.angel.app"
         minSdk = 26          // Android 8 and newer
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // One fixed key, so every new build installs over the previous one and keeps the data.

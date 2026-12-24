@@ -2,7 +2,7 @@
 import { S, rerender } from './store.js';
 import * as db from './db.js';
 import { createVault, openVault, changePassword, sealJSON, openJSON, cryptoAvailable } from './crypto.js';
-import { html, icon, uid, fmtLongDate, firstWords, toDateInput, fromDateTimeInputs, startOfDay } from './util.js';
+import { joinSpeech, html, icon, uid, fmtLongDate, firstWords, toDateInput, fromDateTimeInputs, startOfDay } from './util.js';
 import { sheet, ask, toast, autosize, pickFiles, lightbox, celebrate } from './ui.js';
 import { native, listen, speechSupport } from './native.js';
 import { addPhotos, deletePhotos, hydrate, photoURL, forgetEncrypted } from './photos.js';
@@ -277,13 +277,16 @@ function openEditor(existing, preset = {}) {
         if (mic) { mic.stop(); return; }
         micBtn.style.background = 'var(--pink)';
         native.haptic('tick');
+        // What's said goes after what's already there. If you type meanwhile, your typing stays and speech goes on after it.
+        let before = jb.value.trim(), said = [], shown = null;
         mic = listen({
           lang: S.settings.lang,
+          onHint: (m) => toast(m),
           onPiece: (t) => {
-            const s = t.trim();
-            if (!s) return;
-            const sent = s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.');
-            jb.value = (jb.value.trim() ? jb.value.trim() + ' ' : '') + sent;
+            if (!t.trim()) return;
+            if (shown !== null && jb.value !== shown) { before = jb.value.trim(); said = []; }
+            said.push(t);
+            shown = jb.value = [before, ...joinSpeech(said)].filter(Boolean).join(' ');
             jb.dispatchEvent(new Event('input'));
           },
           onState: (st) => { if (st === 'stopped') { mic = null; micBtn.style.background = 'var(--violet2)'; } },

@@ -154,6 +154,33 @@ export function sentenceCase(s) {
   s = String(s || '').trim();
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
+/* ---------- spoken pieces to sentences ----------
+   The speech engine hands over a piece at every pause, and people pause in the middle of sentences.
+   A piece that ends on "to" or starts with "and" belongs with its neighbour; the rest become sentences. */
+const words = (s) => new Set(s.split(' '));
+const HANGING = words('a an the to of for with from at in on by and or but because so than that my your his her our their this is are was were be will can should would could have has had not very i we you he she they ka ke ki ko se me mein aur ya का के की को से में और या');
+const LINKING = words('and or but so because which that who whose to for with from at in on of by than until while aur ya lekin magar kyunki ki toh और या लेकिन मगर क्योंकि कि तो आणि किंवा पण');
+const SMALL = words('and or but so because which that who whose to for with from at in on of by than until while the a an my your his her our their it this these those is are was were he she we you they not then');
+const bare = (w) => String(w || '').toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
+export function joinSpeech(pieces) {
+  const out = [];
+  for (const raw of pieces) {
+    const t = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!t) continue;
+    const prev = out[out.length - 1];
+    const ended = !prev || /[.!?…।]["')]*$/.test(prev);
+    const first = bare(t.split(' ')[0]);
+    const goesOn = !ended && (/,$/.test(prev) || HANGING.has(bare(prev.split(' ').pop())) || (LINKING.has(first) && prev.split(' ').length < 40));
+    if (goesOn) out[out.length - 1] = `${prev} ${SMALL.has(first) ? t[0].toLowerCase() + t.slice(1) : t}`;
+    else {
+      if (prev && !ended) out[out.length - 1] = `${prev}.`;
+      out.push(sentenceCase(t));
+    }
+  }
+  const n = out.length - 1;
+  if (n >= 0 && !/[.!?…।]["')]*$/.test(out[n])) out[n] = `${out[n].replace(/[,;:]+$/, '')}.`;
+  return out;
+}
 export function firstWords(text, n = 6) {
   const w = String(text || '').trim().split(/\s+/).filter(Boolean);
   if (!w.length) return '';

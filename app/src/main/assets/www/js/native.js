@@ -88,19 +88,23 @@ export function speechSupport() {
 /**
  * Starts listening and keeps going until stop(). Callbacks:
  * onPartial(text) words still being heard, onPiece(text) a finished piece,
- * onLevel(0..1) loudness, onState('listening'|'stopped'), onError(message)
+ * onLevel(0..1) loudness, onHint(message) when no words are coming, onState('listening'|'stopped'), onError(message)
  */
-export function listen({ lang = 'en-IN', onPartial, onPiece, onLevel, onState, onError }) {
+let sessions = 0;
+export function listen({ lang = 'en-IN', onPartial, onPiece, onLevel, onHint, onState, onError }) {
   const kind = speechSupport();
   if (kind === 'native') {
+    const id = ++sessions;
     const off = on('speech', (d) => {
+      if (d.session !== id) return; // the end of an earlier session must not stop this one
       if (d.kind === 'partial') onPartial?.(d.text || '');
       else if (d.kind === 'piece') onPiece?.(d.text || '');
       else if (d.kind === 'level') onLevel?.(Math.max(0, Math.min(1, ((d.level ?? 0) + 2) / 12)));
+      else if (d.kind === 'hint') onHint?.(d.message || '');
       else if (d.kind === 'state') { onState?.(d.state); if (d.state === 'stopped') off(); }
       else if (d.kind === 'error') onError?.(d.message || 'The mic stopped.');
     });
-    call('startListening', lang);
+    call('startListening', lang, id);
     return { stop: () => call('stopListening'), kind };
   }
   if (kind === 'web') {

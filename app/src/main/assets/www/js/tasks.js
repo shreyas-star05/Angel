@@ -627,11 +627,17 @@ export function openTaskSheet(existing = null, preset = {}) {
         micBtn.style.background = 'var(--pink)';
         micBtn.classList.remove('flat');
         native.haptic('tick');
+        // A short pause ("submit the report… by Friday") doesn't end it; two quiet seconds do.
+        let quiet = 0;
         mic = listen({
           lang: S.settings.lang,
-          onPartial: (p) => { if (p) tt.placeholder = p + '…'; },
-          onPiece: (text) => { tt.value = (tt.value.trim() + ' ' + text).trim(); mark(); reparse(); mic?.stop(); },
-          onState: (s) => { if (s === 'stopped') { mic = null; micBtn.style.background = ''; micBtn.classList.add('flat'); tt.placeholder = 'What needs doing?'; } },
+          onHint: (m) => toast(m),
+          onPartial: (p) => { clearTimeout(quiet); if (p) tt.placeholder = p + '…'; },
+          onPiece: (text) => {
+            tt.value = (tt.value.trim() + ' ' + text.replace(/[.।]+$/, '')).trim(); mark(); reparse();
+            clearTimeout(quiet); quiet = setTimeout(() => mic?.stop(), 2000);
+          },
+          onState: (s) => { if (s === 'stopped') { clearTimeout(quiet); mic = null; micBtn.style.background = ''; micBtn.classList.add('flat'); tt.placeholder = 'What needs doing?'; } },
           onError: (m) => { toast(m); },
         });
       });
