@@ -74,9 +74,10 @@ try:
     b = heard(); tap('.recorder [data-pause]'); ok = until(lambda: len(heard()) > len(b) + 20, 12); check('play goes on after coming back', ok); discard()
     scene('short', 'newtask'); time.sleep(1); tap('#tmic'); ok = until(lambda: 'mangoes' in (p.js("document.querySelector('#tt')?.value || ''") or ''), 12); check('task mic waits through short pauses', ok, p.js("document.querySelector('#tt')?.value")); shot('13-task-mic')
     # the page's debugger keeps the screen on by itself, so it is unplugged for this part
-    quiet = lambda: (p.ws.close(), time.sleep(2.5), awake())[2]
-    before = quiet(); p = Page(); record('long'); during = quiet(); p = Page(); done(); after = quiet(); p = Page()
-    check('screen stays on only while listening', not before and during and not after, (before, during, after))
+    def unplugged(want):
+        p.ws.close(); return bool(until(lambda: bool(awake()) == want, 12))
+    time.sleep(4); off = unplugged(False); p = Page(); record('long'); time.sleep(1); on = unplugged(True); p = Page(); done(); off2 = unplugged(False); p = Page()
+    check('screen may switch off before listening', off); check('screen stays on while listening', on); check('screen may switch off again after', off2, awake())
 except Exception as e: check('the check ran to the end', False, repr(e)); shot('19-stuck')
 log = adb('logcat', '-d'); (OUT / 'voice-logcat.txt').write_text('\n'.join(l for l in log.splitlines() if re.search('Angel|FakeSpeech|AndroidRuntime|SpeechRecog', l))[-60000:]); check('no crash', 'FATAL EXCEPTION' not in log)
 print(f'{sum(results)} of {len(results)} voice checks passed'); sys.exit(0 if all(results) else 1)
