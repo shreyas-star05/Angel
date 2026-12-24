@@ -44,6 +44,7 @@ starts = lambda: len(re.findall('FakeSpeech.*start scene', sh('logcat -d -s Fake
 heard = lambda: text('.recorder #tx') or ''
 awake = lambda: re.findall(r"SCREEN_BRIGHT_WAKE_LOCK +'WindowManager[^\n]*", sh('dumpsys power'))
 status = lambda: text('.recorder #stt span')
+flags = lambda: [l.strip()[:260] for l in sh('dumpsys window windows').splitlines() if 'KEEP_SCREEN_ON' in l or 'mHoldScreenWindow' in l]
 def record(name): scene(name); tap('[data-act=record]'); time.sleep(.6)
 def done():
     tap('.recorder [data-stop]'); until(lambda: not p.js("!!document.querySelector('.recorder')"), 6); time.sleep(1)
@@ -53,10 +54,11 @@ def discard():
     p.js("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Discard')?.click()"); time.sleep(.9)
 WANT = 'I went to the market today and bought mangoes. Remind me to call Mom tomorrow.'
 try:
+    check('nothing keeps the screen on before listening', not awake(), (awake(), flags()))
     record('long'); ok = until(lambda: 'tomorrow' in heard()); shot('10-listening'); check('one long session: words arrive', ok, heard()); check('pauses do not restart it', starts() == 1, starts())
     check('screen is kept on while listening', awake(), awake())
     v = done(); check('pieces join into sentences', v == WANT, v)
-    check('screen may switch off again after', until(lambda: not awake(), 5), awake())
+    check('screen may switch off again after', until(lambda: not awake(), 5), (awake(), flags()))
     record('short'); ok = until(lambda: 'tomorrow' in heard()); check('an engine that stops at pauses is started again', ok and starts() >= 4, starts()); v = done(); check('same text from it, nothing twice', v == WANT, v)
     record('refuse'); ok = until(lambda: 'anyway' in heard()); check('engine that refuses long sessions still works', ok, heard()); discard()
     record('offline'); ok = until(lambda: 'Offline works' in heard()); check('without internet it switches to the offline pack', ok, heard()); discard()

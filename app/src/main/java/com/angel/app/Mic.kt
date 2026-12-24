@@ -230,6 +230,7 @@ class Mic(private val act: MainActivity) {
     private fun finish(problem: String?) {
         if (finished) return
         finished = true
+        Log.i(TAG, "listening ended${if (problem != null) ": $problem" else ""}")
         handler.removeCallbacksAndMessages(null)
         if (partial.isNotEmpty()) give(partial)
         drop()

@@ -246,8 +246,8 @@ select.input { padding-right: 38px; background-image: url("data:image/svg+xml,%3
 .recorder .rtop { display: flex; align-items: center; gap: 10px; }
 .recorder .rtop .icon-btn { background: rgba(255, 255, 255, .8); color: var(--on); }
 .recorder .clock { font: 700 54px/1 var(--f-head); text-align: center; margin: 18px 0 6px; font-variant-numeric: tabular-nums; }
-.recorder .state { text-align: center; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.recorder .state i { width: 12px; height: 12px; border-radius: 50%; background: var(--tomato); border: 2px solid var(--line); animation: blink 1.2s infinite; }
+.recorder .state { padding: 0 20px; text-align: center; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.recorder .state i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tomato); border: 2px solid var(--line); animation: blink 1.2s infinite; }
 .recorder .state.paused i { background: var(--card); animation: none; }
 .wave { display: flex; align-items: center; justify-content: center; gap: 5px; height: 70px; margin: 14px 0; }
 .wave b { width: 7px; border-radius: 5px; background: var(--ink); height: 8px; transition: height .12s; }
